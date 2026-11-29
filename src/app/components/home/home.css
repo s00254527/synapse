@@ -1,0 +1,28 @@
+.home-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 75vh;
+    text-align: center;
+    padding: 20px;
+    font-family: 'Times New Roman', serif;
+  }
+  h1 {
+    font-size: 80px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  .description {
+    font-size: 18px;
+    color: #555;
+  }
+  .instruction {
+    font-size: 16px;
+    color: #777;
+    margin-top: 40px;
+  }

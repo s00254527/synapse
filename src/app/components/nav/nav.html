@@ -1,0 +1,42 @@
+<mat-toolbar>
+  <span style="padding: 26px;">Synapse</span>
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Note</mat-label>
+  <mat-select [value]="current()" (selectionChange)="open($event.value)">
+    @for (note of api.notes(); track note.noteId) {
+      <mat-option [value]="note.noteId">{{ note.title }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if (current() !== null){
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Rename Note</mat-label>
+  <input matInput #titleInput>
+</mat-form-field>
+<button mat-button (click)="rename(titleInput.value)">Rename</button>
+
+<button mat-button (click)="delete(current())">Delete</button>
+}
+
+
+  <span style="flex: 1"></span>
+
+  <button mat-button [matMenuTriggerFor]="userMenu">{{ users.user().name }}</button>
+
+  <mat-menu #userMenu="matMenu">
+    <!-- stopPropagation stops the menu closing when you click into the inputs -->
+    <div (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+      <mat-form-field>
+        <mat-label>Name</mat-label>
+        <input matInput #nameInput [value]="users.user().name">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Colour</mat-label>
+        <input matInput type="color" #colorInput [value]="users.user().color">
+      </mat-form-field>
+    </div>
+    <button mat-menu-item (click)="users.update(nameInput.value, colorInput.value)">Save</button>
+  </mat-menu>
+</mat-toolbar>

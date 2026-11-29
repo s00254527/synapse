@@ -53,19 +53,19 @@ export class NoteServiceService {
   /** Make sure a note that exists in the API also exists in the shared index. */
   async ensureIndexed(meta: NoteMeta) {
     await this.ready;
-    const cur = this.notes.get(meta.id);
-    if (!cur || cur.title !== meta.title) this.notes.set(meta.id, meta);
+    const cur = this.notes.get(String(meta.noteId));
+    if (!cur || cur.title !== meta.title) { this.notes.set(String(meta.noteId), meta); }
+    //We're converting noteId to a string because Yjs uses string keys in its map.
   }
 
   /** Follow a [[link]]: find the note, or create it through the API if missing. */
   async openByTitle(title: string): Promise<string> {
     await this.ready;
     const found = this.findByTitle(title);
-    if (found) return found.id;
-
-    const created = await firstValueFrom(this.api.create(title.trim())) as NoteMeta;
-    this.notes.set(created.id, { id: created.id, title: created.title,content:created.id });
-    return created.id;
+    if (found) return String(found.noteId);
+    const created = await firstValueFrom(this.api.create(title.trim()));
+    this.notes.set(String(created.noteId), created);
+    return String(created.noteId);
   }
 //setting links inside of the notes, with its own id and target notes
   setLinks(id: string, targets: string[]) {

@@ -1,11 +1,12 @@
- //this is a temparay model as I needed something for the api
- export interface NoteModel{
-   id:string;
-   title:string;
-   FolderId?:number;
-   UpdatedAt?:Date;
-   IsDeleted?:boolean;
-  content:string;
- }
-
- 
+export interface NoteModel {
+  noteId: number;
+  vaultId: number;
+  folderId?: number | null;
+  title: string;
+  content: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  isDeleted?: boolean | null;
+  keys?: string | null;
+}
+//updated to match api & sql note model

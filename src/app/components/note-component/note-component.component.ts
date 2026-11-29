@@ -1,5 +1,5 @@
 //so this is all of the angular imports that I need to get 
-import { AfterViewInit,Component, ElementRef, NgZone, OnDestroy,viewChild,ViewChild } from '@angular/core';
+import { AfterViewInit,Component, ElementRef, NgZone, OnDestroy,viewChild,ViewChild,effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {Subscription,firstValueFrom } from 'rxjs';
 
@@ -21,6 +21,8 @@ import { livePreview,markDownStyle,wrapSelection } from '../additionalServices/l
 import { extractLinks,wikiCompletion,wikiLinks } from '../additionalServices/wikilinks/wikilinks';
 import { NoteApiService } from '../../services/api/note-api.service';
 import { NoteServiceService,WS_URL } from '../../services/notes/note-service.service';
+import { User } from '../../services/user/user';
+import { NoteModel } from '../../model/noteModel';
 
 //fun fn after 'ms' of quiet flush() runs it now if pending 
 //claude helped with this one 
@@ -61,8 +63,19 @@ constructor(
   private router:Router,
   private route:ActivatedRoute,
   private notes:NoteServiceService,
-  private api:NoteApiService
-){}
+  private api:NoteApiService,
+  private users:User
+){
+  //whenever the name and colour changes in the nav it updates for everyone else
+  effect(() => {
+    const u = this.users.user();
+    this.provider?.awareness.setLocalStateField('user',{
+      name: u.name,
+      color: u.color,
+      colorLight: u.color,
+    });
+  });
+}
 
 //this is the initialisaiton method to subscribe to the api 
 ngAfterViewInit() {
@@ -95,19 +108,25 @@ private mount(id:string){
 //using codemirror in Ytext for realtime .md like code 
     const ytext = ydoc.getText('codemirror');
     const meta = ydoc.getMap('meta');
-//creating a new userfield -- david has a version of this where it asks your name 
-//then it binds that to the user. 
+
+  //changes so it gets what the user has already selected for color and name
+    const u = this.users.user();
     provider.awareness.setLocalStateField('user',{
-      name: 'User' + Math.floor(Math.random()*100),
-      color:'#30bced',
-      colorLight:'#30bced33',
+      name: u.name,
+      color: u.color,
+      colorLight: u.color
     });
 
     //this is to load the apiu and seed the y doc once the room has synced
-    const note$ = firstValueFrom(this.api.get(id));
+    //const note$ = firstValueFrom(this.api.get(id));
+
+    //updated to use number instead of string to macth note model
+    const note$ = firstValueFrom(this.api.get(Number(id))); 
+
     note$.catch(() => {}); //handled below; avoids early unhandled rejection
 //this is for the syncing of the notes and content, so it can be synced but also
 //pushed to the db.
+  let loadedNote: NoteModel | undefined; //declared outside of async
     const onSync = async (synced:boolean) =>{
       if(!synced) return;
       provider.off('sync',onSync);
@@ -116,12 +135,16 @@ private mount(id:string){
         //if this document isint a y doc then return
         if(this.ydoc !== ydoc) return;
         //else await this notes indexed by id, title and contnetn 
-        await this.notes.ensureIndexed({id,title:note.title,content:note.content});
+        loadedNote = note; //load the note passed from the api to the comp
+
+        //await this.notes.ensureIndexed({id,title:note.title,content:note.content});
+        //passes note from api instead making new object
+        await this.notes.ensureIndexed(note);
         if(this.ydoc !== ydoc) return;
          if (meta.get('seeded') || ytext.length > 0) return;  // if the room already has content 
          //using transact to insert the note and its content into the webpage.
          ydoc.transact(()=>{
-          ytext.insert(0,note.content);
+          ytext.insert(0,note.content ?? ''); //updated to allow for empty string
           meta.set('seeded',true);
          },'seed');
       }catch(e){
@@ -133,10 +156,29 @@ private mount(id:string){
 //save to the api + publish the links debounced etc 
    // ---- save to API + publish [[links]] (debounced) ----
    //this is the failures of the save, otherwise saving 
-      const save = debounce(
-        () => this.api.save(id, ytext.toString()).subscribe({ error: e => console.error('Save failed', e) }),
+      /*const save = debounce(
+        () => this.api.save(Number(id), note.title, ytext.toString(), note.keys ?? null
+      ).subscribe({ error: e => console.error('Save failed', e) }),
         1500,
-      );
+      );*/
+      //updated method:
+      // const save = debounce(() => {
+      //   if (!loadedNote) return;
+      //   this.api.save(Number(id), loadedNote.title, ytext.toString(),loadedNote.keys ?? null
+      //   ).subscribe({
+      //     error: e => console.error('Save failed', e)
+      //   });
+      // }, 1500);
+
+// David here, had to change this slightly so it finds the new title and sends it separent from the rest of the note data.
+      const save = debounce(() => {
+        if (!loadedNote) return;
+        const title = this.api.notes().find(n => n.noteId === Number(id))?.title ?? loadedNote.title; // this finds the title separetly from the rest of the note :)
+        this.api.save(Number(id), title, ytext.toString(), loadedNote.keys ?? null
+        ).subscribe({
+          error: e => console.error('Save failed', e)
+        });
+      }, 1500);
 //this is publishing the links, extracting the text and pushing it to the ytext
       const publishLinks = debounce(
         () => this.notes.setLinks(id, extractLinks(ytext.toString())),

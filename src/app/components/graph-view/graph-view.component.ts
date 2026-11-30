@@ -5,7 +5,8 @@ import {D3DragEvent,drag} from 'd3-drag';
 import {Simulation,forceCollide,forceLink,forceManyBody,forceSimulation,forceX,forceY} from 'd3-force';
 import {pointer,select} from 'd3-selection';
 import {D3ZoomEvent,ZoomBehavior,ZoomTransform,zoom,zoomIdentity} from  'd3-zoom';
-import {}
+import { NotesGraphService } from '../../services/graph/notes-graph-service';
+import { GraphData,GraphLink,GraphNode } from '../../model/graphModel';
 
 
 @Component({

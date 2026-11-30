@@ -21,9 +21,6 @@ export class Nav {
   api = inject(NoteApiService)
   users = inject(User);
 
-
-
-
   //keeps the dropdown in sync with the url (e.g. after clicking a [[link]])
   current = signal<number | null>(null);
 

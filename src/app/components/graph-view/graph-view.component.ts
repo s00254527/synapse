@@ -1,8 +1,11 @@
 import { Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,NgZone,inject,effect,untracked } from '@angular/core';
 import { Router } from '@angular/router';
-//import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, Simulation } from 'd3-force';
-//import { zoom, zoomIdentity, ZoomTransform } from 'd3-zoom';
-//   import { drag } from 'd3-drag';
+//this is the graph view, using d3 force 
+import {D3DragEvent,drag} from 'd3-drag';
+import {Simulation,forceCollide,forceLink,forceManyBody,forceSimulation,forceX,forceY} from 'd3-force';
+import {pointer,select} from 'd3-selection';
+import {D3ZoomEvent,ZoomBehavior,ZoomTransform,zoom,zoomIdentity} from  'd3-zoom';
+import {}
 
 
 @Component({

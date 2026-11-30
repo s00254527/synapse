@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { NoteApiService } from '../api/note-api.service';
@@ -73,4 +73,6 @@ export class NoteServiceService {
     if (prev && prev.length === targets.length && prev.every((t, i) => t === targets[i])) return;
     this.linkMap.set(id, targets); // skip no-op writes so peers aren't spammed
   }
+  //this is for the graph
+  getGraph():Observable<
 }

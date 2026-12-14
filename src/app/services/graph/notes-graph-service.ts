@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { GraphData,GraphLink,GraphNode } from '../../model/graphModel';
 import { NoteModel } from '../../model/noteModel';
@@ -72,6 +72,7 @@ export class NotesGraphService {
     const asNumber = Number(ref);
     return Number.isInteger(asNumber) && ids.has(asNumber) ? asNumber : undefined;
   }
+  //this is the parsing for the wikilinks.
 
   private parseWikiLinks(content: string): string[] {
     const out: string[] = [];
@@ -80,6 +81,14 @@ export class NotesGraphService {
       out.push(m[1].trim());
     }
     return out;
+  }
+
+   async takeUntilDestroyed(destroyed:DestroyRef): DestroyRef{
+     const destoryedNode = destroyed;
+     if(destoryedNode === null){
+      return destoryedNode;
+     }
+     return destoryedNode;
   }
 }
 

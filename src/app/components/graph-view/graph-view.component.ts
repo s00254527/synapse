@@ -7,6 +7,7 @@ import {pointer,select} from 'd3-selection';
 import {D3ZoomEvent,ZoomBehavior,ZoomTransform,zoom,zoomIdentity} from  'd3-zoom';
 import { NotesGraphService } from '../../services/graph/notes-graph-service';
 import { GraphData,GraphLink,GraphNode } from '../../model/graphModel';
+import { takeUntil } from 'rxjs';
 
 
 @Component({
@@ -53,7 +54,7 @@ export class GraphViewComponent {
 
     this.graphService
       .getGraph(this.vaultId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef))//this is to be fixed, the pipe and creating 
       .subscribe((data) => this.zone.runOutsideAngular(() => this.setData(data)));
   }
 
@@ -179,7 +180,7 @@ export class GraphViewComponent {
 
   private isActive(id: number): boolean {
     if (!this.hovered) return true;
-    return id === this.hovered.id || !!this.neighbours.get(this.hovered.id)?.has(id);
+    return id === this.hovered.noteId|| !!this.neighbours.get(this.hovered.noteId)?.has(id);
   }
 
   // ---------- rendering ----------
@@ -200,7 +201,7 @@ export class GraphViewComponent {
       const s = l.source as GraphNode;
       const tg = l.target as GraphNode;
       const highlighted =
-        this.hovered && (s.id === this.hovered.id || tg.id === this.hovered.id);
+        this.hovered && (s.noteId === this.hovered.noteId || tg.noteId === this.hovered.noteId);
       ctx.strokeStyle = highlighted
         ? 'rgba(167,139,250,0.9)'
         : this.hovered
@@ -214,7 +215,7 @@ export class GraphViewComponent {
 
     // Nodes
     for (const n of this.nodes) {
-      const active = this.isActive(n.id);
+      const active = this.isActive(n.noteId);
       ctx.globalAlpha = active ? 1 : 0.15;
       ctx.fillStyle = n === this.hovered ? '#a78bfa' : '#c9c9c9';
       ctx.beginPath();
@@ -228,9 +229,9 @@ export class GraphViewComponent {
     ctx.fillStyle = '#e5e5e5';
     for (const n of this.nodes) {
       const showAll = t.k > 1.4;
-      const showHover = this.hovered && this.isActive(n.id);
+      const showHover = this.hovered && this.isActive(n.noteId);
       if (!showAll && !showHover) continue;
-      ctx.globalAlpha = this.isActive(n.id) ? 1 : 0.15;
+      ctx.globalAlpha = this.isActive(n.noteId) ? 1 : 0.15;
       ctx.fillText(n.title, n.x!, n.y! + this.radius(n) + 12 / t.k);
     }
 
